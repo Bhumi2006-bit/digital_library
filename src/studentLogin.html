@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Student Login</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; padding: 60px; background: #f4f7f6; }
+    .box { background: #fff; padding: 30px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    h2 { color: #28a745; margin-bottom: 25px; }
+    input { display: block; width: 250px; padding: 10px; margin: 10px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; }
+    button { padding: 12px 25px; border-radius: 6px; border: none; background: #28a745; color: #fff; cursor: pointer; margin-top: 15px; transition: background-color 0.3s; }
+    button:hover { background: #1e7e34; }
+    button:disabled { background: #90d39e; cursor: not-allowed; } 
+    #errorMessage { color: #dc3545; margin-top: 15px; min-height: 20px; } 
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>👨‍🎓 Student Login</h2>
+    <input id="studentName" placeholder="Name" required /><br/>
+    <input id="studentPassword" placeholder="Password" type="password" required /><br/>
+    <button id="studentBtn">Login</button>
+    <div id="errorMessage"></div>
+  </div>
+
+  <script type="module">
+    import { studentLogin } from "../backend/auth.js";
+
+    document.getElementById("studentBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("studentBtn");
+      const errorDiv = document.getElementById("errorMessage");
+      errorDiv.textContent = ""; 
+      
+      const name = document.getElementById("studentName").value; // Don't trim here, let the backend handle normalization
+      const password = document.getElementById("studentPassword").value;
+      
+      if (!name || !password) {
+        errorDiv.textContent = "Please enter both name and password.";
+        return;
+      }
+      
+      btn.disabled = true;
+      btn.textContent = "Logging in...";
+
+      try {
+        const student = await studentLogin(name, password);
+        sessionStorage.setItem("studentName", student.name);
+        sessionStorage.setItem("studentClass", String(student.class));
+        location.href = "studentDashboard.html";
+      } catch (err) {
+        errorDiv.textContent = "❌ Login failed: Invalid student name or password.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Login";
+      }
+    });
+  </script>
+</body>
+</html>

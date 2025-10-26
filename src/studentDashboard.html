@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Student Dashboard</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; margin: 0; color: #333; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background: #28a745; color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    header button { background: white; color: #28a745; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; transition: background-color 0.3s; }
+    header button:hover { background: #e6e6e6; }
+    .container { padding: 30px; max-width: 900px; margin: auto; text-align: center; }
+    #welcome { color: #28a745; margin-bottom: 25px; font-weight: 600; }
+    .subject-card { display: inline-block; margin: 12px; padding: 25px; border-radius: 12px; background: #fff; width: 180px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.08); font-weight: 500; color: #555; transition: transform 0.2s; border-top: 5px solid #28a745; }
+    .subject-card:hover { transform: translateY(-5px); box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>Akshar Paaul</strong> | Student Portal</div>
+    <button id="logout">Logout</button>
+  </header>
+  <div class="container">
+    <h3 id="welcome">Welcome</h3>
+    <div id="subjects">Loading subjects...</div>
+  </div>
+
+  <script type="module">
+    import { db } from "./app.js";
+    import { collection, getDocs } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const name = sessionStorage.getItem("studentName");
+    const studentClass = sessionStorage.getItem("studentClass");
+    if (!name) { location.href = "studentLogin.html"; }
+    document.getElementById("welcome").textContent = `Welcome, ${name} (Class ${studentClass})`;
+
+    document.getElementById("logout").addEventListener("click", ()=>{ sessionStorage.clear(); location.href="index.html"; });
+
+    async function loadSubjects() {
+      try {
+        const teachersSnap = await getDocs(collection(db, "teachers"));
+        const set = new Set();
+        teachersSnap.forEach(doc => {
+          const data = doc.data();
+          (data.classes || []).forEach(c => {
+            if (String(c.class) === String(studentClass)) {
+              (c.subjects || []).forEach(s => set.add(s));
+            }
+          });
+        });
+        
+        const subjects = Array.from(set).sort(); // Sort subjects alphabetically
+        const container = document.getElementById("subjects");
+        container.innerHTML = "";
+        
+        if (subjects.length === 0) { container.innerHTML = "<p style='margin-top: 30px;'>No subjects found for your class. Please contact your admin.</p>"; return; }
+        
+        subjects.forEach(s => {
+          const d = document.createElement("div");
+          d.className = "subject-card";
+          d.textContent = s;
+          d.addEventListener("click", ()=> {
+            const params = new URLSearchParams({ class: studentClass, subject: s });
+            location.href = `studentSubjects.html?${params.toString()}`;
+          });
+          container.appendChild(d);
+        });
+      } catch (err) {
+        console.error("Error loading subjects:", err);
+        document.getElementById("subjects").innerText = "Failed to load subjects.";
+      }
+    }
+
+    loadSubjects();
+  </script>
+</body>
+</html>

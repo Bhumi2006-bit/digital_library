@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Teacher Dashboard</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background: #f4f7f6; color: #333; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background: #007bff; color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    header button { background: white; color: #007bff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; transition: background-color 0.3s; }
+    header button:hover { background: #e6e6e6; }
+    .container { padding: 30px; max-width: 1000px; margin: auto; }
+    .class-card { background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+    .class-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .class-header h4 { color: #007bff; margin: 0; font-size: 1.2em; }
+    .subject-card { display: inline-block; margin: 8px; padding: 12px 20px; border-radius: 6px; background: #eaf4ff; color: #007bff; cursor: pointer; font-weight: 500; transition: background-color 0.2s; border: 1px solid #007bff; }
+    .subject-card:hover { background: #cce0ff; }
+    .toggleBtn { background: #6c757d; color: white; padding: 6px 10px; border-radius: 4px; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>Akshar Paaul</strong> | Teacher Dashboard</div>
+    <button id="logoutBtn">Logout</button>
+  </header>
+
+  <div class="container">
+    <h3>Your Teaching Assignments</h3>
+    <div id="classList">Loading...</div>
+  </div>
+
+  <script type="module">
+    import { db } from "./app.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const teacherEmail = sessionStorage.getItem("teacherEmail");
+    if (!teacherEmail) { alert("Please login"); location.href = "teacherLogin.html"; }
+
+    document.getElementById("logoutBtn").addEventListener("click", () => { sessionStorage.clear(); location.href = "index.html"; });
+
+    async function loadTeacher() {
+      const id = teacherEmail.split("@")[0]; // convention: doc id = prefix
+      const ref = doc(db, "teachers", id);
+      try {
+        const snap = await getDoc(ref);
+        const classListEl = document.getElementById("classList");
+        
+        if (!snap.exists()) { classListEl.innerText = "Teacher data not found"; return; }
+        
+        const data = snap.data();
+        classListEl.innerHTML = "";
+        
+        if (!(data.classes && data.classes.length)) { classListEl.innerHTML = "<p>No classes assigned to you.</p>"; return; }
+
+        (data.classes || []).forEach(cls => {
+          const div = document.createElement("div");
+          div.className = "class-card";
+          div.innerHTML = `<div class="class-header"><h4 style="margin:0">Class ${cls.class}</h4><button class="toggleBtn">Show Subjects (${cls.subjects.length})</button></div><div class="subjects" style="display:none;margin-top:10px"></div>`;
+          
+          const subjectsDiv = div.querySelector(".subjects");
+          cls.subjects.forEach(sub => {
+            const s = document.createElement("div");
+            s.className = "subject-card";
+            s.textContent = sub;
+            s.addEventListener("click", () => {
+              const params = new URLSearchParams({ class: cls.class, subject: sub });
+              location.href = `teacherSubjects.html?${params.toString()}`;
+            });
+            subjectsDiv.appendChild(s);
+          });
+          
+          const toggle = div.querySelector(".toggleBtn");
+          toggle.addEventListener("click", () => {
+            const isHidden = subjectsDiv.style.display === "none" || subjectsDiv.style.display === "";
+            subjectsDiv.style.display = isHidden ? "block" : "none";
+            toggle.textContent = isHidden ? "Hide Subjects" : `Show Subjects (${cls.subjects.length})`;
+          });
+          classListEl.appendChild(div);
+        });
+      } catch (err) {
+        console.error("Error loading teacher:", err);
+        document.getElementById("classList").innerText = "Failed to load teacher data.";
+      }
+    }
+
+    loadTeacher();
+  </script>
+</body>
+</html>

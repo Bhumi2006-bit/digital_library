@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin - Manage Users</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 30px; background: #f4f7f6; color: #333; }
+    .box { background: #fff; padding: 25px; border-radius: 12px; max-width: 550px; margin: 20px auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    h2 { color: #007bff; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-top: 0; }
+    input, select, textarea { width: 100%; padding: 10px; margin: 8px 0 15px; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; }
+    button { padding: 10px 18px; border: none; color: #fff; border-radius: 6px; cursor: pointer; transition: background-color 0.3s; margin-top: 10px; }
+    .create-btn { background: #28a745; }
+    .create-btn:hover { background: #1e7e34; }
+    .teacher-btn { background: #007bff; }
+    .teacher-btn:hover { background: #0056b3; }
+    .back-btn { background: #6c757d; margin-top: 20px; }
+    .back-btn:hover { background: #5a6268; }
+    #tResult, #sResult { margin-top: 15px; padding: 10px; border-radius: 6px; background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+    /* Success style for results */
+    .success { background: #d4edda !important; color: #155724 !important; border-color: #c3e6cb !important; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>👩‍🏫 Add Teacher</h2>
+    <input id="tEmail" placeholder="Teacher email (e.g., meera@school.com)" />
+    <input id="tPassword" placeholder="Password (min 6 characters)" type="password" />
+    <label>Classes & subjects (JSON array):</label>
+    <textarea id="tClasses" rows="4" style="width:100%;">[{"class":"2","subjects":["English"]}]</textarea>
+    <button id="addTeacherBtn" class="teacher-btn">Create Teacher</button>
+    <p id="tResult"></p>
+  </div>
+
+  <div class="box">
+    <h2>👨‍🎓 Add Student</h2>
+    <input id="sName" placeholder="Student Name (Use lowercase, e.g., ravi sharma)" />
+    <input id="sPassword" placeholder="Password" type="password" />
+    <input id="sClass" placeholder="Class (e.g., 7)" />
+    <button id="addStudentBtn" class="create-btn">Create Student</button>
+    <p id="sResult"></p>
+  </div>
+
+  <div style="max-width:550px;margin:auto;text-align:center">
+    <button class="back-btn" onclick="location.href='index.html'">Back to Home</button>
+  </div>
+
+  <script type="module">
+    import { auth, db } from "./app.js";
+    import { createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { doc, setDoc, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    // --- Utility Function for Hashing (REQUIRED for security) ---
+    // IMPORTANT: In a real app, this must be a secure hashing function.
+    // For now, we'll use a simple trim to ensure consistency.
+    function hashPassword(password) {
+      return password.trim(); 
+    }
+    // -----------------------------------------------------------
+
+    const tEmail = document.getElementById("tEmail");
+    const tPassword = document.getElementById("tPassword");
+    const tClasses = document.getElementById("tClasses");
+    const tResult = document.getElementById("tResult");
+
+    const sName = document.getElementById("sName");
+    const sPassword = document.getElementById("sPassword");
+    const sClass = document.getElementById("sClass");
+    const sResult = document.getElementById("sResult");
+
+    // Helper to update result box
+    function updateResult(element, message, isSuccess = false) {
+      element.textContent = message;
+      element.className = isSuccess ? 'success' : '';
+    }
+
+    document.getElementById("addTeacherBtn").addEventListener("click", async () => {
+      updateResult(tResult, "Working...");
+      try {
+        const email = tEmail.value.trim();
+        const password = tPassword.value;
+        if (!email || !password || password.length < 6) throw new Error("Provide valid email & password (min 6 chars)");
+
+        // 1. Create Auth user
+        await createUserWithEmailAndPassword(auth, email, password);
+
+        // 2. Parse and save teacher data
+        const id = email.split("@")[0];
+        const classes = JSON.parse(tClasses.value || "[]");
+        await setDoc(doc(db, "teachers", id), { email, classes });
+
+        updateResult(tResult, `✅ Teacher created successfully: ${email}`, true);
+        tEmail.value = tPassword.value = "";
+      } catch (err) {
+        console.error(err);
+        updateResult(tResult, "❌ Error: " + err.message);
+      }
+    });
+
+    document.getElementById("addStudentBtn").addEventListener("click", async () => {
+      updateResult(sResult, "Working...");
+      try {
+        const name = sName.value.trim();
+        const password = sPassword.value;
+        const cls = sClass.value.trim();
+
+        if (!name || !password || !cls) throw new Error("Fill name/password/class");
+
+        // --- CRITICAL FIXES FOR LOGIN CONSISTENCY ---
+        
+        // 1. Normalize the name for the Firestore Document ID: 
+        // We use lowercase to ensure the login query (which searches by student name) 
+        // can find the document reliably regardless of case entered during login.
+        const docId = name.toLowerCase().replace(/\s+/g, '_'); // Replaces spaces with underscores for safety
+
+        // 2. Hash and trim the password for storage
+        const hashedPassword = hashPassword(password);
+        
+        // --- End Fixes ---
+
+        // Use setDoc to use the normalized student name as the document ID
+        await setDoc(doc(db, "students", docId), { 
+            name: name, // Store the name as entered for display
+            password: hashedPassword, 
+            class: String(cls) 
+        });
+
+        updateResult(sResult, `✅ Student created successfully (ID: ${docId})`, true);
+        sName.value = sPassword.value = sClass.value = "";
+      } catch (err) {
+        console.error(err);
+        // Specifically check for 'already exists' if using setDoc with the same ID
+        if (err.code === 'already-exists') {
+             updateResult(sResult, "❌ Error: A student with this name already exists.", false);
+        } else {
+             updateResult(sResult, "❌ Error: " + err.message);
+        }
+      }
+    });
+  </script>
+</body>
+</html>

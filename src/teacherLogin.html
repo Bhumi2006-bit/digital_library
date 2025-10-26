@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Teacher Login</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; padding: 60px; background: #f4f7f6; }
+    .box { background: #fff; padding: 30px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    h2 { color: #007bff; margin-bottom: 25px; }
+    input { display: block; width: 250px; padding: 10px; margin: 10px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; }
+    button { padding: 12px 25px; border-radius: 6px; border: none; background: #007bff; color: #fff; cursor: pointer; margin-top: 15px; transition: background-color 0.3s; }
+    button:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>👩‍🏫 Teacher Login</h2>
+    <input id="teacherEmail" placeholder="Email" type="email" required /><br/>
+    <input id="teacherPassword" placeholder="Password" type="password" required /><br/>
+    <button id="teacherBtn">Login</button>
+  </div>
+
+  <script type="module">
+    import { teacherLogin } from "../backend/auth.js";
+
+    document.getElementById("teacherBtn").addEventListener("click", async () => {
+      const email = document.getElementById("teacherEmail").value.trim();
+      const password = document.getElementById("teacherPassword").value.trim();
+      if (!email || !password) return alert("Enter email and password");
+      try {
+        const user = await teacherLogin(email, password);
+        sessionStorage.setItem("teacherEmail", user.email);
+        location.href = "teacherDashboard.html";
+      } catch (err) {
+        alert("Login failed: Invalid email or password.");
+      }
+    });
+  </script>
+</body>
+</html>

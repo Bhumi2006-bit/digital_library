@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Student Subject</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 30px; background: #f4f7f6; text-align: center; color: #333; }
+    h2 { color: #28a745; margin-bottom: 20px; }
+    .back-btn { padding: 10px 18px; border-radius: 6px; border: none; background: #6c757d; color: #fff; cursor: pointer; margin-bottom: 20px; transition: background-color 0.3s; }
+    .back-btn:hover { background: #5a6268; }
+    .file-card { background: #fff; padding: 15px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); margin: 15px auto; max-width: 600px; text-align: left; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid #28a745; }
+    .file-card b { color: #555; }
+    .file-card a { color: #007bff; text-decoration: none; font-weight: 500; }
+    .file-card a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <h2 id="title">Loading...</h2>
+  <button id="backBtn" class="back-btn">⬅️ Back to Subjects</button>
+  <div id="files"></div>
+
+  <script type="module">
+    import { listFiles } from "../backend/upload.js";
+    const params = new URLSearchParams(window.location.search);
+    const className = params.get("class");
+    const subject = params.get("subject");
+    document.getElementById("title").textContent = `Class ${className} — ${subject} | Materials`;
+    document.getElementById("backBtn").addEventListener("click", ()=>location.href="studentDashboard.html");
+
+    async function load() {
+      try {
+        const files = await listFiles(className, subject, "");
+        const filesEl = document.getElementById("files");
+        filesEl.innerHTML = "";
+        
+        if (!files.length) { filesEl.innerHTML = "<p style='margin-top: 30px;'>No materials have been uploaded for this subject yet.</p>"; return; }
+        
+        files.forEach(f => {
+          const d = document.createElement("div");
+          d.className = "file-card";
+          d.innerHTML = `
+              <div>
+                <b>${f.fileName}</b>
+                <div style="font-size:12px;color:#6c757d">Unit: ${f.unit || '-'}</div>
+              </div>
+              <div style="margin-top:0px">
+                <a href="${f.url}" target="_blank" download="${f.fileName}">Download / View</a>
+              </div>`;
+          filesEl.appendChild(d);
+        });
+      } catch (err) {
+        console.error("student load error:", err);
+        document.getElementById("files").innerHTML = "<p>Error loading files.</p>";
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>

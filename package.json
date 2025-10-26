@@ -1,0 +1,23 @@
+{
+  "name": "digital_library",
+  "version": "1.0.0",
+  "description": "Service Learning Project — Digital Library for Akshar Paaul NGO",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bhumi2006-bit/digital_library.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Bhumi2006-bit/digital_library/issues"
+  },
+  "homepage": "https://github.com/Bhumi2006-bit/digital_library#readme",
+  "dependencies": {
+    "firebase": "^12.3.0"
+  }
+}

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Teacher | Upload Materials</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background: #f4f7f6; color: #333; }
+    .wrap { max-width: 900px; margin: auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    h2 { color: #007bff; margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+    input[type=file], input[type=text] { display: block; margin: 15px 0; padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 100%; box-sizing: border-box; }
+    /* New: Styling for the filter container */
+    .filter-controls { display: flex; gap: 10px; align-items: center; }
+    .filter-controls input { flex-grow: 1; margin: 0; }
+    
+    button { padding: 10px 18px; border-radius: 6px; border: none; background: #28a745; color: #fff; cursor: pointer; margin-right: 10px; transition: background-color 0.3s; }
+    button:hover { background: #1e7e34; }
+    .nav-buttons button { background: #6c757d; }
+    .nav-buttons button:hover { background: #5a6268; }
+    #uploadBtn { background: #007bff; }
+    #uploadBtn:hover { background: #0056b3; }
+    #filterBtn { background: #ff9800; } /* New: Distinct color for filter button */
+    #filterBtn:hover { background: #fb8c00; }
+    .file-card { padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; background: #f9f9f9; }
+    .file-card div { flex-grow: 1; }
+    .file-card a { color: #007bff; text-decoration: none; margin-right: 10px; }
+    .delete-btn { background: #dc3545; margin-right: 0; }
+    .delete-btn:hover { background: #c82333; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h2 id="title">Loading...</h2>
+
+    <input id="fileInput" type="file" />
+    <input id="unitInput" placeholder="Enter Unit Name (e.g., Unit 1, Chapter 3)" type="text" />
+    <button id="uploadBtn">⬆️ Upload Material</button>
+    
+
+    <h3 style="margin-top: 30px;">Uploaded Materials:</h3>
+    <div class="filter-controls">
+        <input id="filterUnitInput" placeholder="Filter by Unit Name (or leave blank for all)" type="text" />
+        <button id="filterBtn">🔍 Filter List</button>
+    </div>
+    
+    <div id="files">Loading all files...</div>
+
+    <div class="nav-buttons" style="margin-top: 20px;">
+      <button id="refreshBtn">🔄 Refresh List</button>
+      <button id="backBtn">⬅️ Back to Dashboard</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { uploadBase64, listFiles, deleteResource } from "../backend/upload.js";
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const className = params.get("class");
+      const subject = params.get("subject");
+
+      const title = document.getElementById("title");
+      const unitInput = document.getElementById("unitInput"); // For UPLOAD
+      const fileInput = document.getElementById("fileInput");
+      const filterUnitInput = document.getElementById("filterUnitInput"); // For FILTER
+      const filterBtn = document.getElementById("filterBtn");
+      const uploadBtn = document.getElementById("uploadBtn");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const backBtn = document.getElementById("backBtn");
+      const filesEl = document.getElementById("files");
+
+      title.textContent = `Class ${className} — ${subject} | Material Management`;
+
+      // --- NEW: Function to render the list based on filter ---
+      async function refresh() {
+        filesEl.innerHTML = "Loading all files...";
+        
+        try {
+          // IMPORTANT: listFiles now always fetches ALL documents for the class/subject
+          const allFiles = await listFiles(className, subject, ""); 
+          
+          // Get the filter value from the separate filter input
+          const filterTerm = filterUnitInput.value.trim().toLowerCase();
+          
+          // Filter the results client-side
+          const filteredFiles = allFiles.filter(f => 
+            !filterTerm || (f.unit && f.unit.toLowerCase().includes(filterTerm))
+          );
+          
+          filesEl.innerHTML = "";
+          
+          if (!filteredFiles.length) { 
+              filesEl.innerHTML = `<p>No files found ${filterTerm ? 'matching the filter' : 'for this subject'}.</p>`; 
+              return; 
+          }
+          
+          filteredFiles.forEach(f => {
+            const c = document.createElement("div");
+            c.className = "file-card";
+            c.innerHTML = `
+              <div>
+                <b>${f.fileName}</b>
+                <div style="font-size:12px;color:#6c757d">Unit: ${f.unit || "-"} | Uploaded: ${new Date(f.createdAt).toLocaleDateString()}</div>
+              </div>
+              <div>
+                <a href="${f.url}" target="_blank" download="${f.fileName}">View/Download</a>
+                <button class="delete-btn" data-id="${f.id}">Delete</button>
+              </div>`;
+            
+            c.querySelector(".delete-btn").addEventListener("click", async (e) => {
+              if (!confirm(`Are you sure you want to delete "${f.fileName}"?`)) return;
+              e.target.textContent = "Deleting...";
+              const docId = e.target.getAttribute("data-id");
+              try {
+                await deleteResource(docId);
+                refresh();
+              } catch(err) {
+                alert("Deletion failed: " + err.message);
+                e.target.textContent = "Delete";
+              }
+            });
+            filesEl.appendChild(c);
+          });
+          
+        } catch (err) {
+          console.error("refresh error:", err);
+          filesEl.innerHTML = "<p>Error loading files.</p>";
+        }
+      }
+
+      // --- Event Listeners ---
+      
+      refreshBtn.addEventListener("click", refresh);
+      filterBtn.addEventListener("click", refresh); // Filter only when the button is clicked
+      
+      // Allow pressing Enter key in the filter box to search
+      filterUnitInput.addEventListener("keyup", (e) => {
+          if (e.key === "Enter") refresh();
+      });
+
+      uploadBtn.addEventListener("click", async () => {
+        const file = fileInput.files[0];
+        const unit = unitInput.value.trim(); // Unit name for the NEW file
+        if (!file || !unit) return alert("Choose a file and enter unit (Unit 1, etc.)");
+
+        const maxBytes = 750 * 1024; // 750 KB limit
+        if (file.size > maxBytes) {
+          return alert(`File too large. **MAX ${Math.round(maxBytes/1024)}KB** allowed.`);
+        }
+
+        try {
+          uploadBtn.disabled = true;
+          uploadBtn.textContent = "Uploading (reading file)...";
+          
+          const reader = new FileReader();
+          reader.readAsDataURL(file);
+          
+          reader.onload = async () => {
+            uploadBtn.textContent = "Uploading (saving to DB)...";
+            const base64 = reader.result;
+            await uploadBase64(file.name, className, subject, unit, base64);
+            
+            alert(`✅ Unit '${unit}' uploaded successfully!`);
+            
+            // Clear inputs related to the upload
+            fileInput.value = "";
+            unitInput.value = ""; // CLEARED FOR NEXT UPLOAD
+            
+            // Refresh list (it will default to ALL files unless a filter is set)
+            await refresh(); 
+            
+            uploadBtn.disabled = false;
+            uploadBtn.textContent = "⬆️ Upload Material";
+          };
+          
+          reader.onerror = (e) => {
+            console.error("FileReader error", e);
+            alert("File read error: could not process the file.");
+            uploadBtn.disabled = false;
+            uploadBtn.textContent = "⬆️ Upload Material";
+          };
+        } catch (err) {
+          console.error("Upload error:", err);
+          alert("❌ Upload failed: " + err.message);
+          uploadBtn.disabled = false;
+          uploadBtn.textContent = "⬆️ Upload Material";
+        }
+      });
+
+      backBtn.addEventListener("click", () => location.href = "teacherDashboard.html");
+
+      // Initial load: show all files by default
+      refresh();
+    });
+  </script>
+</body>
+</html>
