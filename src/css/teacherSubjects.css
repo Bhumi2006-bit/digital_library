@@ -29,6 +29,22 @@ header div {
   letter-spacing: 0.3px;
 }
 
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.logo-section img {
+  height: 38px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
 /* ===== Container ===== */
 .wrap {
   max-width: 900px;
