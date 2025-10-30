@@ -1,0 +1,194 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Nunito Sans", sans-serif;
+}
+
+/* ======= Background ======= */
+body.auth-body {
+  background: linear-gradient(135deg, #eef2ff 0%, #f9fafb 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ======= Gradient glow effect ======= */
+body.auth-body::before,
+body.auth-body::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.25;
+  z-index: 0;
+}
+
+body.auth-body::before {
+  width: 400px;
+  height: 400px;
+  top: -100px;
+  left: -120px;
+  background: #bbf7d0; /* soft green hue */
+}
+
+body.auth-body::after {
+  width: 500px;
+  height: 500px;
+  bottom: -150px;
+  right: -150px;
+  background: #86efac; /* matching soft green */
+}
+
+/* ======= Header ======= */
+header {
+  background: linear-gradient(135deg, #16a34a, #22c55e); /* ✅ green gradient */
+  color: white;
+  padding: 18px 40px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  box-shadow: 0 4px 20px rgba(22, 163, 74, 0.25);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 10;
+}
+
+header div {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+/* ======= LOGO ======= */
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.logo-section img {
+  height: 38px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+/* ======= Auth container ======= */
+.auth-container {
+  width: 100%;
+  max-width: 400px;
+  padding: 20px;
+  z-index: 1;
+}
+
+/* ======= Auth card ======= */
+.auth-card {
+  background: rgba(255, 255, 255, 0.96);
+  padding: 45px 35px;
+  border-radius: 22px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(221, 231, 255, 0.8);
+  backdrop-filter: blur(6px);
+  text-align: center;
+  transition: all 0.4s ease;
+}
+
+.auth-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.1);
+}
+
+/* ======= Titles ======= */
+.brand-title {
+  font-size: 1.8rem;
+  color: #166534;
+  font-weight: 800;
+  margin-bottom: 8px;
+  letter-spacing: 0.3px;
+}
+
+.subtitle {
+  color: #64748b;
+  font-size: 0.95rem;
+  margin-bottom: 28px;
+}
+
+/* ======= Inputs ======= */
+input {
+  width: 100%;
+  padding: 11px 12px;
+  margin-bottom: 18px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: all 0.3s ease;
+  background: #f9fafb;
+}
+
+input:focus {
+  border-color: #16a34a;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+}
+
+/* ======= Button ======= */
+.student-btn {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.3px;
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.25);
+  transition: all 0.3s ease;
+}
+
+.student-btn:hover {
+  background: linear-gradient(135deg, #15803d, #16a34a);
+  box-shadow: 0 6px 20px rgba(22, 163, 74, 0.35);
+  transform: translateY(-1px);
+}
+
+/* ======= Disabled button ======= */
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ======= Error text ======= */
+.error-text {
+  color: #dc2626;
+  margin-top: 15px;
+  min-height: 20px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* ======= Responsive ======= */
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 35px 25px;
+  }
+
+  .brand-title {
+    font-size: 1.6rem;
+  }
+}

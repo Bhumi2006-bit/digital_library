@@ -3,31 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <title>Akshar Paaul Digital Library</title>
-  <style>
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; padding: 40px; background: #f4f7f6; color: #333; }
-    h1 { color: #007bff; margin-bottom: 30px; font-weight: 600; }
-    .card { display: inline-block; background: #fff; padding: 30px 40px; margin: 15px; border-radius: 12px; box-shadow: 0 8px 15px rgba(0,0,0,0.1); transition: transform 0.2s; cursor: pointer; }
-    .card:hover { transform: translateY(-5px); }
-    .card h3 { color: #555; margin-bottom: 20px; font-weight: 500; }
-    button { padding: 12px 25px; border-radius: 8px; border: none; font-size: 16px; cursor: pointer; transition: background-color 0.3s; }
-    .teacher-btn { background: #007bff; color: #fff; }
-    .student-btn { background: #28a745; color: #fff; }
-    .admin-section { margin-top: 40px; }
-    .admin-btn { background: #6c757d; color: #fff; }
-    .teacher-btn:hover { background: #0056b3; }
-    .student-btn:hover { background: #1e7e34; }
-    .admin-btn:hover { background: #5a6268; }
-  </style>
+  <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
-  <h1>📚 Akshar Paaul Digital Library</h1>
+  <header>
+    <div class="logo-section">
+      <img src="./images/akshar_paaul_logo.png" alt="Akshar Paaul Logo">
+      <span>Akshar Paaul Digital Library</span>
+    </div>
+    <nav>
+      <button class="nav-btn" onclick="location.href='about.html'">About</button>
+    </nav>
+  </header>
   <div class="main-options">
     <div class="card" onclick="location.href='teacherLogin.html'">
-      <h3>👩‍🏫 Teacher Portal</h3>
+      <div class="icon">👩‍🏫</div>
+      <h3>Teacher Portal</h3>
       <button class="teacher-btn">Login as Teacher</button>
     </div>
     <div class="card" onclick="location.href='studentLogin.html'">
-      <h3>👨‍🎓 Student Access</h3>
+      <div class="icon">👨‍🎓</div>
+      <h3>Student Access</h3>
       <button class="student-btn">Login as Student</button>
     </div>
   </div>

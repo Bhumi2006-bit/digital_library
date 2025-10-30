@@ -3,21 +3,23 @@
 <head>
   <meta charset="utf-8"/>
   <title>Teacher Login</title>
-  <style>
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; padding: 60px; background: #f4f7f6; }
-    .box { background: #fff; padding: 30px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-    h2 { color: #007bff; margin-bottom: 25px; }
-    input { display: block; width: 250px; padding: 10px; margin: 10px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; }
-    button { padding: 12px 25px; border-radius: 6px; border: none; background: #007bff; color: #fff; cursor: pointer; margin-top: 15px; transition: background-color 0.3s; }
-    button:hover { background: #0056b3; }
-  </style>
+  <link rel="stylesheet" href="./css/teacher.css">
 </head>
-<body>
-  <div class="box">
-    <h2>👩‍🏫 Teacher Login</h2>
-    <input id="teacherEmail" placeholder="Email" type="email" required /><br/>
-    <input id="teacherPassword" placeholder="Password" type="password" required /><br/>
-    <button id="teacherBtn">Login</button>
+<body class="auth-body">
+  <header>
+    <div class="logo-section">
+      <img src="./images/akshar_paaul_logo.png" alt="akshar_paaul_logo">
+      <strong>Akshar Paaul</strong> | Teacher Portal</div>
+  </header>
+  <div class="auth-container">
+    <div class="auth-card">
+      <h2 class="brand-title">👩‍🏫 Teacher Login</h2>
+      <p class="subtitle">Access your dashboard securely</p>
+
+      <input id="teacherEmail" placeholder="Email" type="email" required />
+      <input id="teacherPassword" placeholder="Password" type="password" required />
+      <button id="teacherBtn" class="primary-btn">Login</button>
+    </div>
   </div>
 
   <script type="module">

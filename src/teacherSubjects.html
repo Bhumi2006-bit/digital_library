@@ -3,31 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <title>Teacher | Upload Materials</title>
-  <style>
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background: #f4f7f6; color: #333; }
-    .wrap { max-width: 900px; margin: auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-    h2 { color: #007bff; margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 10px; }
-    input[type=file], input[type=text] { display: block; margin: 15px 0; padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 100%; box-sizing: border-box; }
-    /* New: Styling for the filter container */
-    .filter-controls { display: flex; gap: 10px; align-items: center; }
-    .filter-controls input { flex-grow: 1; margin: 0; }
-    
-    button { padding: 10px 18px; border-radius: 6px; border: none; background: #28a745; color: #fff; cursor: pointer; margin-right: 10px; transition: background-color 0.3s; }
-    button:hover { background: #1e7e34; }
-    .nav-buttons button { background: #6c757d; }
-    .nav-buttons button:hover { background: #5a6268; }
-    #uploadBtn { background: #007bff; }
-    #uploadBtn:hover { background: #0056b3; }
-    #filterBtn { background: #ff9800; } /* New: Distinct color for filter button */
-    #filterBtn:hover { background: #fb8c00; }
-    .file-card { padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; background: #f9f9f9; }
-    .file-card div { flex-grow: 1; }
-    .file-card a { color: #007bff; text-decoration: none; margin-right: 10px; }
-    .delete-btn { background: #dc3545; margin-right: 0; }
-    .delete-btn:hover { background: #c82333; }
-  </style>
+  <link rel="stylesheet" href="./css/teacherSubjects.css">
 </head>
 <body>
+  <header>
+    <div><strong>Akshar Paaul</strong> | Teacher Dashboard</div>
+  </header>
+  
   <div class="wrap">
     <h2 id="title">Loading...</h2>
 
@@ -39,7 +21,7 @@
     <h3 style="margin-top: 30px;">Uploaded Materials:</h3>
     <div class="filter-controls">
         <input id="filterUnitInput" placeholder="Filter by Unit Name (or leave blank for all)" type="text" />
-        <button id="filterBtn">🔍 Filter List</button>
+        <button id="filterBtn">🔍Filter</button>
     </div>
     
     <div id="files">Loading all files...</div>

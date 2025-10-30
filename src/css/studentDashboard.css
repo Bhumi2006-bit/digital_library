@@ -1,0 +1,152 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&display=swap');
+
+/* Base styling */
+body {
+  font-family: "Nunito Sans", sans-serif;
+  background: linear-gradient(135deg, #eef2ff 0%, #f9fafb 100%);
+  min-height: 100vh;
+  margin: 0;
+  color: #1e293b;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Gradient glow background (matches login) */
+body::before,
+body::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.25;
+  z-index: 0;
+}
+
+body::before {
+  width: 400px;
+  height: 400px;
+  top: -100px;
+  left: -120px;
+  background: #bbf7d0;
+}
+
+body::after {
+  width: 500px;
+  height: 500px;
+  bottom: -150px;
+  right: -150px;
+  background: #86efac;
+}
+
+/* Header */
+header {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  color: white;
+  padding: 18px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 20px rgba(22, 163, 74, 0.25);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  position: relative;
+  z-index: 1;
+}
+
+header div {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+header button {
+  background: white;
+  color: #16a34a;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.25);
+  transition: all 0.3s ease;
+}
+
+header button:hover {
+  background: #f0fdf4;
+  transform: translateY(-2px);
+}
+
+/* Container */
+.container {
+  position: relative;
+  z-index: 1;
+  padding: 40px 25px;
+  max-width: 900px;
+  margin: 40px auto;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 24px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(221, 231, 255, 0.8);
+  backdrop-filter: blur(6px);
+  text-align: center;
+}
+
+/* Welcome text */
+#welcome {
+  color: #166534;
+  font-weight: 800;
+  font-size: 1.4rem;
+  margin-bottom: 28px;
+}
+
+/* Subject cards */
+.subject-card {
+  display: inline-block;
+  margin: 15px 10px;
+  padding: 22px 20px;
+  border-radius: 18px;
+  background: #ffffff;
+  width: 180px;
+  cursor: pointer;
+  font-weight: 700;
+  color: #166534;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+  border-top: 5px solid #16a34a;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  transition: all 0.3s ease;
+}
+
+.subject-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(22, 163, 74, 0.25);
+  background: #f0fdf4;
+}
+
+/* Loading text */
+#subjects p {
+  color: #475569;
+  font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  header {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .container {
+    padding: 25px 18px;
+    margin: 25px;
+  }
+
+  .subject-card {
+    width: 150px;
+    padding: 18px;
+    font-size: 0.95rem;
+  }
+
+  #welcome {
+    font-size: 1.2rem;
+  }
+}
